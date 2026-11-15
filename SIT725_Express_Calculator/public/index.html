@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIT725 Express Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="scripts.js" defer></script>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">SIT725 · NODE.JS + EXPRESS</p>
+    <h1>Add two numbers</h1>
+    <p>Enter two numbers. The Express server will calculate their sum.</p>
+    <form id="calculator">
+      <label for="num1">First number</label>
+      <input id="num1" name="num1" type="number" step="any" required value="5">
+      <label for="num2">Second number</label>
+      <input id="num2" name="num2" type="number" step="any" required value="3">
+      <button type="submit">Calculate sum</button>
+    </form>
+    <p id="result" role="status" aria-live="polite">Your result will appear here.</p>
+    <p><a href="/add?num1=5&amp;num2=3">Try the addition API directly</a></p>
+    <p><a href="/api/hello">Try the hello endpoint</a></p>
+  </main>
+</body>
+</html>

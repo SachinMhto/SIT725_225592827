@@ -1,0 +1,9 @@
+{
+  "name": "sit725-express-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SIT725 Express web server and addition REST endpoint",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}
