@@ -1,0 +1,22 @@
+{
+  "name": "sit725-5.2c-books-mvc",
+  "version": "1.0.0",
+  "description": "MongoDB-backed books catalogue using Express MVC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "keywords": [
+    "express",
+    "mvc",
+    "sit725",
+    "books"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongoose": "^8.24.12"
+  }
+}
