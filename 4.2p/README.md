@@ -1,37 +1,25 @@
-# Movie Collection Manager - MongoDB Version
+# SIT725 4.2P — Movie Collection Manager
 
-This is a simple Node.js project built with Express, EJS and MongoDB using Mongoose.
-It demonstrates server-side functions and database integration for a university task.
+Sachin Mahato · s225592827
 
-## Features
-- Add a movie
-- View all movies from MongoDB
-- Delete a movie
-- Data persists in MongoDB
-- Server-side logic handled with Express
+Express serves a static Materialize page and handles JSON API requests in `server.js`. The JavaScript in `public/js/script.js` fetches MongoDB records and updates the movie cards. MongoDB stores the title, genre, release year and rating of each movie in the existing `movieCollectionDB` database.
 
-## Fields Used
-- title
-- genre
-- releaseYear
-- rating
+## Run locally
 
-## How to Run
-1. Open the project folder in VS Code or terminal.
-2. Install packages:
-   npm install
-3. Create a `.env` file and copy from `.env.example`
-4. Make sure MongoDB is running locally or replace `MONGODB_URI` with your MongoDB Atlas connection string.
-5. Start the server:
-   npm start
-6. Open in browser:
-   http://localhost:3000
+Start MongoDB on port 27017. From the repository root:
 
-## Example .env
-MONGODB_URI=mongodb://127.0.0.1:27017/movieCollectionDB
-PORT=3000
+```cmd
+cd 4.2p
+npm ci
+npm start
+```
 
-## Notes
-- This is different from a basic prac because it uses its own movie fields and sample data.
-- The frontend submits forms to the server.
-- The server stores and fetches data from MongoDB.
+Open http://localhost:3000. Use the form to add a movie and the Delete button on its card to remove it. If another app is using port 3000, stop it or run `set PORT=3002` in Command Prompt before `npm start`.
+
+Optional environment variables are `PORT` and `MONGODB_URI`. Materialize is installed through npm and served locally. The app adds four sample records when it starts with an empty collection.
+
+## API
+
+- `GET /api/movies` lists stored movies.
+- `POST /api/movies` adds a movie from JSON with `title`, `genre`, `releaseYear` and `rating`.
+- `DELETE /api/movies/:id` deletes the selected movie.

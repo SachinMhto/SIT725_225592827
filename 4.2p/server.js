@@ -2,17 +2,45 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const mongoose = require('mongoose');
-const Movie = require('./models/Movie');
-
 const app = express();
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/movieCollectionDB';
 
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+const movieSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    genre: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    releaseYear: {
+      type: Number,
+      required: true,
+      min: 1900,
+      max: 2100
+    },
+    rating: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 10
+    }
+  },
+  {
+    timestamps: true
+  }
+);
 
-app.use(express.urlencoded({ extended: true }));
+const Movie = mongoose.model('Movie', movieSchema);
+
+app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/materialize', express.static(path.join(__dirname, 'node_modules', 'materialize-css', 'dist')));
 
 async function seedMovies() {
   const count = await Movie.countDocuments();
@@ -28,54 +56,53 @@ async function seedMovies() {
   }
 }
 
-app.get('/', async (req, res) => {
+app.get('/api/movies', async (req, res, next) => {
   try {
-    const movies = await Movie.find().sort({ createdAt: -1, _id: -1 }).lean();
-
-    res.render('index', {
-      movies,
-      message: req.query.message || ''
-    });
+    res.json(await Movie.find().sort({ createdAt: -1, _id: -1 }).lean());
   } catch (error) {
-    res.status(500).send('Error loading movies from MongoDB.');
+    next(error);
   }
 });
 
-app.post('/movies/add', async (req, res) => {
+app.post('/api/movies', async (req, res, next) => {
+  const { title, genre, releaseYear, rating } = req.body;
+  if (typeof title !== 'string' || !title.trim() ||
+      typeof genre !== 'string' || !genre.trim() ||
+      !Number.isInteger(releaseYear) || !Number.isFinite(rating)) {
+    return res.status(400).json({ message: 'Enter a title, genre, whole release year and numeric rating.' });
+  }
+
   try {
-    const { title, genre, releaseYear, rating } = req.body;
-
-    if (!title || !genre || !releaseYear || !rating) {
-      return res.redirect('/?message=Please fill in all fields.');
-    }
-
-    const year = Number(releaseYear);
-    const movieRating = Number(rating);
-
-    if (Number.isNaN(year) || Number.isNaN(movieRating)) {
-      return res.redirect('/?message=Release year and rating must be valid numbers.');
-    }
-
-    await Movie.create({
-      title: title.trim(),
-      genre: genre.trim(),
-      releaseYear: year,
-      rating: movieRating
-    });
-
-    res.redirect('/?message=Movie added successfully.');
+    const movie = await Movie.create({ title, genre, releaseYear, rating });
+    res.status(201).json(movie);
   } catch (error) {
-    res.redirect('/?message=Could not add movie.');
+    next(error);
   }
 });
 
-app.post('/movies/delete/:id', async (req, res) => {
-  try {
-    await Movie.findByIdAndDelete(req.params.id);
-    res.redirect('/?message=Movie deleted successfully.');
-  } catch (error) {
-    res.redirect('/?message=Could not delete movie.');
+app.delete('/api/movies/:id', async (req, res, next) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid movie ID.' });
   }
+
+  try {
+    const movie = await Movie.findByIdAndDelete(req.params.id);
+    if (!movie) return res.status(404).json({ message: 'Movie not found.' });
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.use((error, req, res, next) => {
+  if (error instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({ message: 'Use a release year from 1900 to 2100 and a rating from 0 to 10.' });
+  }
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON.' });
+  }
+  console.error(error);
+  res.status(500).json({ message: 'Could not complete the movie request.' });
 });
 
 async function startServer() {
@@ -90,6 +117,7 @@ async function startServer() {
     });
   } catch (error) {
     console.error('MongoDB connection error:', error.message);
+    process.exitCode = 1;
   }
 }
 

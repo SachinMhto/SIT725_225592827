@@ -1,7 +1,7 @@
 {
   "name": "movie-collection-app-mongodb",
   "version": "1.0.0",
-  "description": "A Node.js, Express, EJS and MongoDB movie collection app for SIT task submission.",
+  "description": "SIT725 4.2P movie collection using Express, MongoDB and Materialize",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,7 +11,7 @@
     "express",
     "mongodb",
     "mongoose",
-    "ejs",
+    "materialize",
     "deakin",
     "sit725"
   ],
@@ -19,8 +19,8 @@
   "license": "MIT",
   "dependencies": {
     "dotenv": "^16.4.7",
-    "ejs": "^3.1.10",
     "express": "^4.21.2",
+    "materialize-css": "^1.0.0",
     "mongoose": "^8.10.1"
   },
   "devDependencies": {
